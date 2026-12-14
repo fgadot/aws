@@ -57,7 +57,7 @@ function prompt_account_id() {
       if [ -n "$accountID" ]; then
           echo -e "${GREEN}* Account ID read from file: ${YELLOW}$accountID"
       else
-          echo -e "{RED}* No account ID found in the file. Either delete the file, or enter a single line with your AWS Account ID"
+          echo -e "${RED}* No account ID found in the file. Either delete the file, or enter a single line with your AWS Account ID"
           exit 1
       fi
   else
@@ -82,9 +82,9 @@ function list_vaults()
   aws glacier list-vaults --account-id "${accountID}" | grep -v VaultList > all_vaults.tmp
 
   # Let's figure out the total number of vaults
-  totalNumberOfVaults=$(grep VaultName all_vaults.tmp | wc | awk "{print $1}")
+  totalNumberOfVaults=$(grep -c VaultName all_vaults.tmp)
   echo -ne "${CYAN}* Found ${totalNumberOfVaults} vault"
-if [[ $totalNumberOfVaults -eq 1 ]]; then
+  if [[ $totalNumberOfVaults -ne 1 ]]; then
     echo -e "${CYAN}s."
   else
     echo -e "${CYAN}."
@@ -115,7 +115,7 @@ function check_job_completion() {
   for ((counter=1; counter<= totalNumberOfVaults; counter++)); do
     # Grab the jobID
     echo -ne "${CYAN}* Grabbing jobID for VAULT [${counter}]: "
-    jobID[counter]=$(grep jobId job-${counter}.tmp|awk "{print $2}")
+    jobID[counter]=$(grep jobId job-${counter}.tmp|awk '{print $2}')
     echo -e "${MAGENTA}${jobID[counter]}"
   done
 
@@ -209,7 +209,7 @@ function read_job() {
     numberOfArchives[counter]=$(grep -o ArchiveId archiveID-${counter}.tmp | wc | awk '{print $1}')
     echo -e "${CYAN}* Number of archives: ${GREEN}${numberOfArchives[counter]}"
     if [[ numberOfArchives[counter] -gt 0 ]]; then
-      ETA numberOfArchives[counter]
+      ETA "${numberOfArchives[counter]}"
     elif [[ numberOfArchives[counter] -eq 0 ]]; then
       echo -e "${YELLOW}* Nothing to delete here."
     fi
@@ -238,7 +238,7 @@ function delete_archives() {
 
     cat "cleanArchiveID-${counter}.json" | sed -n 's/.*"ArchiveId":"\([^"]*\).*/\1/p' | while IFS= read -r archiveId; do
       echo -e "${CYAN}* Deleting ArchiveID ${MAGENTA}${archiveId} ${WHITE}from ${MAGENTA}VAULT ${counter}"
-      aws glacier delete-archive --vault-name "${vault[counter]}" --account-id "${accountID}" --archive-id "\"${archiveId}\""
+      aws glacier delete-archive --vault-name "${vault[counter]}" --account-id "${accountID}" --archive-id="${archiveId}"
     done
   done
 }

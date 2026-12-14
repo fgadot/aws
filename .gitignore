@@ -1,2 +1,6 @@
 .DS_Store
 accountid
+
+# glacier_wipe_out working files (contain account ID, vault ARNs, archive IDs)
+glacier_wipe_out/*.tmp
+glacier_wipe_out/cleanArchiveID-*.json
